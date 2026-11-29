@@ -38,7 +38,9 @@ export function ImageDialog({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!key) return;
+    if (!key) {
+      return;
+    }
     onSubmit({
       key,
       alt,
@@ -84,7 +86,9 @@ export function ImageDialog({
                 <Select
                   value=""
                   onValueChange={(fileName) => {
-                    if (fileName) setKey(fileName);
+                    if (fileName) {
+                      setKey(fileName);
+                    }
                   }}
                   placeholder="Select file..."
                 >

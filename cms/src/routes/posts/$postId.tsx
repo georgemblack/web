@@ -31,13 +31,16 @@ import { VideoBlockObjectEditor } from "@/components/editor/VideoBlockObjectEdit
 import { getPost, updatePost } from "@/data/db";
 import { listFiles } from "@/data/files";
 import type { Post, PostStatus, WebFile } from "@/data/types";
+import { isPostStatus } from "@/data/enums";
 
 export const Route = createFileRoute("/posts/$postId")({
   ssr: "data-only",
   component: RouteComponent,
   loader: async ({ params }) => {
     const post = await getPost({ data: params.postId });
-    if (!post) throw new Error("Post not found");
+    if (!post) {
+      throw new Error("Post not found");
+    }
     const postYear = new Date(post.published).getFullYear();
     const files = await listFiles({ data: { year: postYear } });
     return { post, files };
@@ -213,7 +216,7 @@ function RouteComponent() {
 
 interface PostEditorProps {
   post: Post;
-  files: WebFile[];
+  files: Array<WebFile>;
 }
 
 function PostEditor({ post, files }: PostEditorProps) {
@@ -222,12 +225,14 @@ function PostEditor({ post, files }: PostEditorProps) {
   const [title, setTitle] = useState(post.title === "Untitled" ? "" : post.title);
   const [published, setPublished] = useState(post.published);
   const [slug, setSlug] = useState(post.slug);
-  const [status, setStatus] = useState<PostStatus>(post.status as PostStatus);
+  const [status, setStatus] = useState<PostStatus>(post.status);
   const [hidden, setHidden] = useState(post.hidden);
   const [gallery, setGallery] = useState(post.gallery);
   const [externalLink, setExternalLink] = useState<string | null>(post.external_link);
-  const [ptValue, setPtValue] = useState<PortableTextBlock[]>(
-    () => (post.content as PortableTextBlock[]) ?? [],
+  const [ptValue, setPtValue] = useState<Array<PortableTextBlock>>(
+    // Post content is typed loosely (see `Post` in data/types.ts), so it is cast here.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    () => (post.content as Array<PortableTextBlock>) ?? [],
   );
 
   const [isSaving, setIsSaving] = useState(false);
@@ -255,7 +260,7 @@ function PostEditor({ post, files }: PostEditorProps) {
         setSlug(value ?? "");
         break;
       case "status":
-        setStatus((value ?? "draft") as PostStatus);
+        setStatus(isPostStatus(value) ? value : "draft");
         break;
       case "externalLink":
         setExternalLink(value);
@@ -263,11 +268,14 @@ function PostEditor({ post, files }: PostEditorProps) {
     }
   };
 
-  const handleMutation = useCallback((event: { type: string; value?: PortableTextBlock[] }) => {
-    if (event.type === "mutation" && event.value) {
-      setPtValue(event.value);
-    }
-  }, []);
+  const handleMutation = useCallback(
+    (event: { type: string; value?: Array<PortableTextBlock> }) => {
+      if (event.type === "mutation" && event.value) {
+        setPtValue(event.value);
+      }
+    },
+    [],
+  );
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -294,8 +302,8 @@ function PostEditor({ post, files }: PostEditorProps) {
         console.error("Failed to save post. The post may have been deleted.");
         setStatusMessage("error");
       }
-    } catch (err) {
-      console.error("Error saving post:", err);
+    } catch (error) {
+      console.error("Error saving post:", error);
       setStatusMessage("error");
     } finally {
       setIsSaving(false);

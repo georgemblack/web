@@ -19,6 +19,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<PostStatus | "all">("all");
   const [showHiddenOnly, setShowHiddenOnly] = useState(false);
+  const [currentYear] = useState(() => String(new Date().getFullYear()));
 
   const filteredPosts = useMemo(() => {
     return posts.filter((post: PostListItem) => {
@@ -66,7 +67,7 @@ function App() {
           </Breadcrumbs>
         </div>
         <div className="flex gap-2">
-          <Link to="/images" search={{ year: String(new Date().getFullYear()) }}>
+          <Link to="/images" search={{ year: currentYear }}>
             <Button variant="secondary">Images</Button>
           </Link>
           <Link to="/files">
@@ -95,7 +96,9 @@ function App() {
               onValueChange={(status) => setStatusFilter(status || "all")}
             >
               {STATUS_OPTIONS.map((status) => (
-                <Select.Option value={status}>{status.toLowerCase()}</Select.Option>
+                <Select.Option key={status} value={status}>
+                  {status.toLowerCase()}
+                </Select.Option>
               ))}
             </Select>
             <div>

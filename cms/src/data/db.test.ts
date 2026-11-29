@@ -11,7 +11,7 @@ vi.mock("@tanstack/react-start", () => ({
     validator() {
       return this;
     },
-    handler(handler: (input: unknown) => unknown) {
+    handler<T>(handler: T): T {
       return handler;
     },
   }),
@@ -48,7 +48,9 @@ describe("public post cache invalidation", () => {
     vi.mocked(queries.createPost).mockResolvedValue(saved);
     await createPost({ data: saved });
     expect(purgePostCache).toHaveBeenCalledTimes(status === "published" ? 1 : 0);
-    if (status === "published") expect(purgePostCache).toHaveBeenCalledWith(saved.id);
+    if (status === "published") {
+      expect(purgePostCache).toHaveBeenCalledWith(saved.id);
+    }
   });
 
   it.each([

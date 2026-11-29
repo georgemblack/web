@@ -12,7 +12,9 @@ export default class Web extends WorkerEntrypoint<Env> {
   // Only available through a service binding; this is not an HTTP route.
   async purgePost(postId: string): Promise<void> {
     const cache = this.ctx.cache;
-    if (!cache) throw new Error("Workers Cache is not enabled");
+    if (!cache) {
+      throw new Error("Workers Cache is not enabled");
+    }
     const result = await cache.purge({
       tags: [postCacheTag(postId), POST_LISTS_CACHE_TAG],
     });

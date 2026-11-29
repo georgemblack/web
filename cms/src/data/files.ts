@@ -2,13 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
 
 import * as queries from "./queries";
-import type { FileType, ListFilesFilters, WebFile } from "./types";
+import type { ListFilesFilters, WebFile } from "./types";
+import { isFileType } from "./enums";
 
 const CACHE_CONTROL = "public, max-age=31536000";
 
 export const listFiles = createServerFn({ method: "GET" })
   .validator((filters: ListFilesFilters) => filters)
-  .handler(async ({ data: filters }): Promise<WebFile[]> => {
+  .handler(async ({ data: filters }): Promise<Array<WebFile>> => {
     return queries.listFiles(env.WEB_DB, filters);
   });
 
@@ -19,14 +20,22 @@ export const uploadFile = createServerFn({ method: "POST" })
     const type = data.get("type");
     const yearRaw = data.get("year");
     const optimizeRaw = data.get("optimize");
-    if (!(file instanceof File)) throw new Error("file is required");
-    if (typeof title !== "string") throw new Error("title is required");
-    if (typeof type !== "string") throw new Error("type is required");
-    if (typeof yearRaw !== "string") throw new Error("year is required");
+    if (file === null || typeof file === "string") {
+      throw new Error("file is required");
+    }
+    if (typeof title !== "string") {
+      throw new Error("title is required");
+    }
+    if (!isFileType(type)) {
+      throw new Error("type is required");
+    }
+    if (typeof yearRaw !== "string") {
+      throw new Error("year is required");
+    }
     return {
       file,
       title,
-      type: type as FileType,
+      type,
       year: Number(yearRaw),
       optimize: type === "IMAGE" && optimizeRaw === "true",
     };

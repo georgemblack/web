@@ -24,7 +24,9 @@ export default defineConfig({
       customSitemaps: ["https://george.black/sitemap-posts.xml"],
       serialize(item) {
         // Trim trailing slashes
-        if (item.url.endsWith("/")) item.url = item.url.slice(0, -1);
+        if (item.url.endsWith("/")) {
+          item.url = item.url.slice(0, -1);
+        }
         return item;
       },
     }),

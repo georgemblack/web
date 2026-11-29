@@ -5,8 +5,8 @@ allowBuilds:
 patchedDependencies:
   astro@7.2.0: patches/astro@7.2.0.patch
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@0.2.8
-  vite-plus: 0.2.8
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
 overrides:
   vite: "catalog:"
 peerDependencyRules:

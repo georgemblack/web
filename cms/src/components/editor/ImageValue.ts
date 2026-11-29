@@ -6,11 +6,11 @@ export interface ImageValue {
   caption?: string;
 }
 
+// Missing or malformed fields fall back to empty values.
 export function readImageValue(value: PortableTextBlock): ImageValue {
-  const v = value as Record<string, unknown>;
   return {
-    key: (v.key as string | undefined) ?? "",
-    alt: (v.alt as string | undefined) ?? "",
-    caption: v.caption as string | undefined,
+    key: "key" in value && typeof value.key === "string" ? value.key : "",
+    alt: "alt" in value && typeof value.alt === "string" ? value.alt : "",
+    caption: "caption" in value && typeof value.caption === "string" ? value.caption : undefined,
   };
 }

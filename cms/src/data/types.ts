@@ -1,6 +1,10 @@
+import type { TypedObject } from "@portabletext/types";
 import { z } from "zod";
 
-export type PostStatus = "draft" | "published";
+import type { FileType, PostStatus } from "./enums";
+import { POST_STATUSES } from "./enums";
+
+export type { FileType, PostStatus } from "./enums";
 
 export interface ImageValue {
   key: string;
@@ -51,11 +55,9 @@ export interface ListPostsFilters {
   state?: PostStatus;
 }
 
-export type FileType = "IMAGE" | "VIDEO" | "DOCUMENT";
-
 export interface ListFilesFilters {
   year?: number;
-  type?: FileType | FileType[];
+  type?: FileType | Array<FileType>;
 }
 
 export interface WebFile {
@@ -66,10 +68,21 @@ export interface WebFile {
 }
 
 // Zod schemas for DB inputs
-const postStatusSchema = z.enum(["draft", "published"]);
+const postStatusSchema = z.enum(POST_STATUSES);
 const iso8601String = z.iso.datetime();
 const slugString = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const urlString = z.string().url().nullable();
+
+// Every Portable Text block or object carries a `_type` naming what it is.
+function isTypedObject(value: unknown): value is TypedObject {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "_type" in value &&
+    typeof value._type === "string"
+  );
+}
+const contentSchema = z.array(z.custom<TypedObject>(isTypedObject));
 
 export const createPostInputSchema = z.object({
   title: z.string(),
@@ -78,7 +91,7 @@ export const createPostInputSchema = z.object({
   status: postStatusSchema,
   hidden: z.boolean(),
   gallery: z.boolean(),
-  content: z.array(z.any()),
+  content: contentSchema,
   external_link: urlString,
 });
 
@@ -90,7 +103,7 @@ export const updatePostInputSchema = z.object({
   status: postStatusSchema,
   hidden: z.boolean(),
   gallery: z.boolean(),
-  content: z.array(z.any()),
+  content: contentSchema,
   external_link: urlString,
 });
 

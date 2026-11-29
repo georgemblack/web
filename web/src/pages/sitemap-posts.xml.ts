@@ -5,7 +5,7 @@ import { HTML_CACHE_CONTROL, POST_LISTS_CACHE_TAG } from "../util/Cache";
 import { slug } from "../util/Format";
 
 function escapeXml(value: string): string {
-  return value.replace(/[<>&"']/g, (character) => {
+  return value.replaceAll(/[<>&"']/g, (character) => {
     switch (character) {
       case "<":
         return "&lt;";
@@ -25,10 +25,14 @@ function escapeXml(value: string): string {
 
 export async function GET(context: APIContext): Promise<Response> {
   const { entries, error } = await getLiveCollection("posts");
-  if (error || !entries) return new Response("Failed to load posts", { status: 502 });
+  if (error || !entries) {
+    return new Response("Failed to load posts", { status: 502 });
+  }
 
   const site = context.site;
-  if (!site) return new Response("Site URL is not configured", { status: 500 });
+  if (!site) {
+    return new Response("Site URL is not configured", { status: 500 });
+  }
 
   const urls = entries.map((entry) => {
     const postUrl = new URL(`/${slug(entry.data)}`, site).href;

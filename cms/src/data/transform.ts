@@ -1,7 +1,7 @@
 import { toHTML } from "@portabletext/to-html";
-import type { PortableTextBlock } from "@portabletext/types";
+import type { TypedObject } from "@portabletext/types";
 
-import { CodeValue, ImageValue, VideoValue } from "./types";
+import type { CodeValue, ImageValue, VideoValue } from "./types";
 
 function renderImage(value: ImageValue): string {
   const img = `<img src="/files/${value.key}" alt="${value.alt}">`;
@@ -13,10 +13,18 @@ function renderImage(value: ImageValue): string {
 
 function renderVideo(value: VideoValue): string {
   const attrs = [`src="/files/${value.key}"`, 'loading="lazy"', "playsinline"];
-  if (value.controls) attrs.push("controls");
-  if (value.autoplay) attrs.push("autoplay");
-  if (value.muted) attrs.push("muted");
-  if (value.loop) attrs.push("loop");
+  if (value.controls) {
+    attrs.push("controls");
+  }
+  if (value.autoplay) {
+    attrs.push("autoplay");
+  }
+  if (value.muted) {
+    attrs.push("muted");
+  }
+  if (value.loop) {
+    attrs.push("loop");
+  }
   const video = `<video ${attrs.join(" ")}></video>`;
   if (value.caption) {
     return `<figure>${video}<figcaption>${value.caption}</figcaption></figure>`;
@@ -46,20 +54,20 @@ const portableTextOptions = {
       code: ({ children }: { children: string }) => `<code>${children}</code>`,
     },
     types: {
-      image: ({ value }: { value: unknown }) => renderImage(value as ImageValue),
-      video: ({ value }: { value: unknown }) => renderVideo(value as VideoValue),
-      code: ({ value }: { value: unknown }) => renderCode(value as CodeValue),
+      image: ({ value }: { value: ImageValue }) => renderImage(value),
+      video: ({ value }: { value: VideoValue }) => renderVideo(value),
+      code: ({ value }: { value: CodeValue }) => renderCode(value),
       line: () => renderLine(),
       break: () => renderBreak(),
     },
   },
 };
 
-export function render(blocks: PortableTextBlock[]): string {
+export function render(blocks: Array<TypedObject>): string {
   return toHTML(blocks, portableTextOptions);
 }
 
-export function renderPreview(blocks: PortableTextBlock[]): string | null {
+export function renderPreview(blocks: Array<TypedObject>): string | null {
   if (blocks.length === 0) {
     return null;
   }

@@ -35,6 +35,8 @@ export async function serveFile(request: Request, env: Env): Promise<Response> {
 
   if (file?.type === "IMAGE" && file.optimize === 1) {
     try {
+      // R2 bodies are always bytes, but the R2 types leave the stream untyped.
+      // oxlint-disable-next-line typescript/no-unsafe-argument
       const optimized = await env.IMAGES.input(object.body)
         .transform({ width: 1200 })
         .output({ format: "image/avif" });

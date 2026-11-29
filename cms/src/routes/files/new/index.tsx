@@ -5,10 +5,11 @@ import { useState } from "react";
 import PaddedSurface from "@/components/PaddedSurface";
 import { uploadFile } from "@/data/files";
 import type { FileType } from "@/data/types";
+import { isFileType } from "@/data/enums";
 
 const currentYear = new Date().getFullYear();
 const YEARS = Array.from({ length: 16 }, (_, i) => String(2015 + i));
-const FILE_TYPES: FileType[] = ["IMAGE", "VIDEO", "DOCUMENT"];
+const FILE_TYPES: Array<FileType> = ["IMAGE", "VIDEO", "DOCUMENT"];
 
 export const Route = createFileRoute("/files/new/")({
   component: NewFilePage,
@@ -25,7 +26,9 @@ function NewFilePage() {
   const [uploading, setUploading] = useState(false);
 
   const handleUpload = async () => {
-    if (!file || !title) return;
+    if (!file || !title) {
+      return;
+    }
     setUploading(true);
     try {
       const data = new FormData();
@@ -71,9 +74,11 @@ function NewFilePage() {
                 className="w-36"
                 value={fileType}
                 onValueChange={(v) => {
-                  const next = (v as FileType) || "IMAGE";
+                  const next = isFileType(v) ? v : "IMAGE";
                   setFileType(next);
-                  if (next !== "IMAGE") setOptimize(false);
+                  if (next !== "IMAGE") {
+                    setOptimize(false);
+                  }
                 }}
               >
                 {FILE_TYPES.map((t) => (

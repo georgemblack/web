@@ -7,7 +7,9 @@ import { HTML_CACHE_CONTROL, POST_LISTS_CACHE_TAG } from "../../util/Cache";
 
 export async function GET(context: APIContext) {
   const { entries, error } = await getLiveCollection("posts");
-  if (error || !entries) return new Response("Failed to load posts", { status: 502 });
+  if (error || !entries) {
+    return new Response("Failed to load posts", { status: 502 });
+  }
 
   const posts = entries.map((e) => e.data);
   const response = await rss({

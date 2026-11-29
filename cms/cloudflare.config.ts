@@ -20,6 +20,8 @@ export default defineConfig((ctx) => {
       },
       env: {
         // CMS previews write staging data and must not purge production caches.
+        // Spreading keeps WEB out of preview builds and optional in the generated types.
+        // oxlint-disable-next-line quality/no-conditional-empty-object-spread
         ...(ctx.isPreview ? {} : { WEB: bindings.worker({ worker: "web" }) }),
         CF_ACCESS_TEAM_DOMAIN: bindings.text("https://georgeblack.cloudflareaccess.com"),
         CF_ACCESS_AUD: bindings.text(

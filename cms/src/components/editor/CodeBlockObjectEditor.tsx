@@ -9,7 +9,7 @@ export function CodeBlockObjectEditor({
   path: BlockPath;
 }) {
   const editor = useEditor();
-  const text = (value as Record<string, unknown>).text as string | undefined;
+  const text = "text" in value && typeof value.text === "string" ? value.text : undefined;
 
   return (
     <div contentEditable={false} className="my-2">

@@ -7,7 +7,11 @@ type WebService = Fetcher & {
 
 export async function purgePostCache(postId: string): Promise<void> {
   // Preview CMS instances have no production service binding.
-  if (!env.WEB) return;
+  if (!env.WEB) {
+    return;
+  }
+  // The web Worker lives in another repository, so its RPC type is declared here.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const web = env.WEB as WebService;
 
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -22,7 +26,9 @@ export async function purgePostCache(postId: string): Promise<void> {
           { cause: error },
         );
       }
-      await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 250 * (attempt + 1));
+      });
     }
   }
 }

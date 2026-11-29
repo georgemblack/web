@@ -1,5 +1,5 @@
 import { render, renderPreview } from "./transform";
-import {
+import type {
   CreatePostInput,
   FileType,
   ListFilesFilters,
@@ -8,9 +8,8 @@ import {
   PostListItem,
   UpdatePostInput,
   WebFile,
-  createPostInputSchema,
-  updatePostInputSchema,
 } from "./types";
+import { createPostInputSchema, updatePostInputSchema } from "./types";
 
 export async function getPost(db: D1Database, id: string): Promise<Post | null> {
   const row = await db
@@ -30,6 +29,7 @@ export async function getPost(db: D1Database, id: string): Promise<Post | null> 
     return null;
   }
 
+  const content: unknown = JSON.parse(row.content_pt ?? "[]");
   return {
     id: row.id,
     title: row.title,
@@ -39,16 +39,16 @@ export async function getPost(db: D1Database, id: string): Promise<Post | null> 
     hidden: row.hidden === 1,
     gallery: row.gallery === 1,
     external_link: row.external_link,
-    content: JSON.parse(row.content_pt ?? "[]"),
+    content,
   };
 }
 
 export async function listPosts(
   db: D1Database,
   filters?: ListPostsFilters,
-): Promise<PostListItem[]> {
+): Promise<Array<PostListItem>> {
   let query = "SELECT id, title, published, status, hidden, gallery FROM posts WHERE deleted = 0";
-  const bindings: (string | number)[] = [];
+  const bindings: Array<string | number> = [];
 
   if (filters?.hidden !== undefined) {
     query += " AND hidden = ?";
@@ -170,10 +170,13 @@ export async function deletePost(db: D1Database, id: string): Promise<boolean> {
   return true;
 }
 
-export async function listFiles(db: D1Database, filters: ListFilesFilters): Promise<WebFile[]> {
+export async function listFiles(
+  db: D1Database,
+  filters: ListFilesFilters,
+): Promise<Array<WebFile>> {
   let query = "SELECT key, type, year, optimize FROM files";
-  const conditions: string[] = [];
-  const bindings: (string | number)[] = [];
+  const conditions: Array<string> = [];
+  const bindings: Array<string | number> = [];
 
   if (filters.year !== undefined) {
     conditions.push("year = ?");
@@ -182,12 +185,16 @@ export async function listFiles(db: D1Database, filters: ListFilesFilters): Prom
 
   if (filters.type !== undefined) {
     const types = Array.isArray(filters.type) ? filters.type : [filters.type];
-    if (types.length === 0) return [];
+    if (types.length === 0) {
+      return [];
+    }
     conditions.push(`type IN (${types.map(() => "?").join(", ")})`);
     bindings.push(...types);
   }
 
-  if (conditions.length > 0) query += ` WHERE ${conditions.join(" AND ")}`;
+  if (conditions.length > 0) {
+    query += ` WHERE ${conditions.join(" AND ")}`;
+  }
   query += " ORDER BY key";
 
   const result = await db
@@ -221,7 +228,9 @@ export async function toggleFileOptimize(db: D1Database, key: string): Promise<b
     )
     .bind(key)
     .first<{ optimize: number }>();
-  if (!file) throw new Error("Image not found");
+  if (!file) {
+    throw new Error("Image not found");
+  }
   return file.optimize === 1;
 }
 

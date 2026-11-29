@@ -9,11 +9,12 @@ import { HTML_CACHE_CONTROL, POST_LISTS_CACHE_TAG } from "../../util/Cache";
 const PAGE_SIZE = 20;
 const page = Number(Astro.params.page);
 
-if (!Number.isSafeInteger(page) || page < 1)
+if (!Number.isSafeInteger(page) || page < 1) {
   return new Response("Not found", {
     status: 404,
     headers: { "Cache-Control": "no-store" },
   });
+}
 
 const results = await listVisiblePublishedPosts(
   env.WEB_DB,
@@ -22,11 +23,12 @@ const results = await listVisiblePublishedPosts(
 );
 const selected = results.slice(0, PAGE_SIZE).map((post) => post.data);
 
-if (selected.length === 0)
+if (selected.length === 0) {
   return new Response("Not found", {
     status: 404,
     headers: { "Cache-Control": "no-store" },
   });
+}
 
 Astro.response.headers.set(
   "Cache-Control",

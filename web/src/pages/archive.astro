@@ -7,8 +7,9 @@ import LinkIcon from "../components/LinkIcon.astro";
 import { HTML_CACHE_CONTROL, POST_LISTS_CACHE_TAG } from "../util/Cache";
 
 const { entries, error } = await getLiveCollection("posts");
-if (error || !entries)
+if (error || !entries) {
   return new Response("Failed to load posts", { status: 502 });
+}
 
 const posts = entries.map((e) => e.data).filter((post) => !post.hidden);
 
@@ -19,7 +20,7 @@ Astro.response.headers.set(
 Astro.response.headers.set("Cache-Tag", POST_LISTS_CACHE_TAG);
 
 // Group posts by year
-const years: { [key: string]: Post[] } = {};
+const years: { [key: string]: Array<Post> } = {};
 posts.forEach((post) => {
   const year = new Date(post.published).getFullYear().toString();
   if (!years[year]) {

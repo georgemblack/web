@@ -1,9 +1,16 @@
+import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   lint: {
-    ignorePatterns: ["*.gen.ts", "worker-configuration.d.ts"],
+    extends: [cloudflare],
+    env: cloudflare.env,
+    ignorePatterns: [...cloudflare.ignorePatterns, "*.gen.ts", "worker-configuration.d.ts"],
     options: { typeAware: true, typeCheck: true },
+    rules: {
+      // Workers send console output to Workers Logs, so logging is intentional.
+      "no-console": "off",
+    },
   },
   fmt: {
     importOrder: ["^(@/|[./])"],

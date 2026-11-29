@@ -5,6 +5,8 @@ import { listFiles } from "@/data/files";
 
 export const Route = createFileRoute("/images/")({
   component: ImagesPage,
+  // TanStack Router hands over raw search params as a plain object.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type
   validateSearch: (search: Record<string, unknown>) => ({
     year: typeof search.year === "string" ? search.year : String(new Date().getFullYear()),
   }),

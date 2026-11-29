@@ -11,6 +11,17 @@ const EMOJI = {
   gallery: "\uD83D\uDDBC\uFE0F", // Framed picture
 };
 
+function toDatetimeLocal(isoString: string): string {
+  const date = new Date(isoString);
+  const offset = date.getTimezoneOffset();
+  const localDate = new Date(date.getTime() - offset * 60 * 1000);
+  return localDate.toISOString().slice(0, 16);
+}
+
+function toISOString(datetimeLocal: string): string {
+  return new Date(datetimeLocal).toISOString();
+}
+
 export interface MetadataSectionProps {
   title: string;
   published: string;
@@ -36,17 +47,6 @@ export function MetadataSection({
   onHiddenChange,
   onGalleryChange,
 }: MetadataSectionProps) {
-  const toDatetimeLocal = (isoString: string): string => {
-    const date = new Date(isoString);
-    const offset = date.getTimezoneOffset();
-    const localDate = new Date(date.getTime() - offset * 60 * 1000);
-    return localDate.toISOString().slice(0, 16);
-  };
-
-  const toISOString = (datetimeLocal: string): string => {
-    return new Date(datetimeLocal).toISOString();
-  };
-
   return (
     <PaddedSurface>
       <div className="flex flex-col gap-4">
@@ -65,10 +65,10 @@ export function MetadataSection({
               onClick={() => {
                 const generated = title
                   .toLowerCase()
-                  .replace(/[\u0027\u2019]/g, "")
-                  .replace(/[^a-z0-9-]/g, "-")
-                  .replace(/-+/g, "-")
-                  .replace(/^-|-$/g, "");
+                  .replaceAll(/[\u0027\u2019]/g, "")
+                  .replaceAll(/[^a-z0-9-]/g, "-")
+                  .replaceAll(/-+/g, "-")
+                  .replaceAll(/^-|-$/g, "");
                 onChange("slug", generated);
               }}
             >

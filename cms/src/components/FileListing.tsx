@@ -8,7 +8,7 @@ import type { WebFile } from "@/data/types";
 
 const YEARS = Array.from({ length: 16 }, (_, i) => String(2015 + i));
 
-type FileListingProps = { files: WebFile[] } & (
+type FileListingProps = { files: Array<WebFile> } & (
   | { page: "files"; year?: never }
   | { page: "images"; year: string }
 );
@@ -23,6 +23,7 @@ export default function FileListing({ files, year, page }: FileListingProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copyError, setCopyError] = useState("");
   const [showUnoptimizedOnly, setShowUnoptimizedOnly] = useState(false);
+  const [currentYear] = useState(() => String(new Date().getFullYear()));
 
   const filteredFiles = useMemo(() => {
     const query = searchQuery.toLowerCase();
@@ -51,7 +52,9 @@ export default function FileListing({ files, year, page }: FileListingProps) {
   };
 
   const handleDelete = async (fileName: string) => {
-    if (!window.confirm(`Delete "${fileName}"?`)) return;
+    if (!window.confirm(`Delete "${fileName}"?`)) {
+      return;
+    }
     await deleteFile({ data: fileName });
     await router.invalidate();
   };
@@ -70,7 +73,7 @@ export default function FileListing({ files, year, page }: FileListingProps) {
               <Button variant="secondary">Files</Button>
             </Link>
           ) : (
-            <Link to="/images" search={{ year: String(new Date().getFullYear()) }}>
+            <Link to="/images" search={{ year: currentYear }}>
               <Button variant="secondary">Images</Button>
             </Link>
           )}
@@ -96,7 +99,7 @@ export default function FileListing({ files, year, page }: FileListingProps) {
                 onValueChange={(v) =>
                   navigate({
                     to: "/images",
-                    search: { year: v || String(new Date().getFullYear()) },
+                    search: { year: v || currentYear },
                   })
                 }
               >

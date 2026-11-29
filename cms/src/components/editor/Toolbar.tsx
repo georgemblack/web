@@ -18,23 +18,23 @@ import { useState } from "react";
 import { ImageInsertButton } from "./ImageInsertButton";
 import { VideoInsertButton } from "./VideoInsertButton";
 
-const DECORATOR_LABELS: Record<string, string> = {
-  strong: "B",
-  em: "I",
-  underline: "U",
-  code: "</>",
-};
+const DECORATOR_LABELS = new Map([
+  ["strong", "B"],
+  ["em", "I"],
+  ["underline", "U"],
+  ["code", "</>"],
+]);
 
 // Short labels for the style dropdown. The stored values (e.g. "normal") don't change.
-const STYLE_LABELS: Record<string, string> = {
-  normal: "p",
-  blockquote: "bq",
-};
+const STYLE_LABELS = new Map([
+  ["normal", "p"],
+  ["blockquote", "bq"],
+]);
 
-const LIST_LABELS: Record<string, string> = {
-  bullet: "UL",
-  number: "OL",
-};
+const LIST_LABELS = new Map([
+  ["bullet", "UL"],
+  ["number", "OL"],
+]);
 
 function DecoratorButton({ schemaType }: { schemaType: ToolbarDecoratorSchemaType }) {
   const button = useDecoratorButton({ schemaType });
@@ -44,7 +44,7 @@ function DecoratorButton({ schemaType }: { schemaType: ToolbarDecoratorSchemaTyp
       variant={isActive ? "primary" : "ghost"}
       onClick={() => button.send({ type: "toggle" })}
     >
-      {DECORATOR_LABELS[schemaType.name] ?? schemaType.name}
+      {DECORATOR_LABELS.get(schemaType.name) ?? schemaType.name}
     </Button>
   );
 }
@@ -57,7 +57,7 @@ function ListToggleButton({ schemaType }: { schemaType: ToolbarListSchemaType })
       variant={isActive ? "primary" : "ghost"}
       onClick={() => button.send({ type: "toggle" })}
     >
-      {LIST_LABELS[schemaType.name] ?? schemaType.name}
+      {LIST_LABELS.get(schemaType.name) ?? schemaType.name}
     </Button>
   );
 }
@@ -147,14 +147,18 @@ function StyleSelect({ schemaTypes }: { schemaTypes: ReadonlyArray<ToolbarStyleS
   const selector = useStyleSelector({ schemaTypes });
   const items = schemaTypes.map((style) => ({
     value: style.name,
-    label: STYLE_LABELS[style.name] ?? style.name,
+    label: STYLE_LABELS.get(style.name) ?? style.name,
   }));
   return (
     <Select
       aria-label="Block style"
       items={items}
       value={selector.snapshot.context.activeStyle ?? "normal"}
-      onValueChange={(value) => selector.send({ type: "toggle", style: value as string })}
+      onValueChange={(value) => {
+        if (typeof value === "string") {
+          selector.send({ type: "toggle", style: value });
+        }
+      }}
     >
       {items.map((item) => (
         <Select.Option key={item.value} value={item.value}>
@@ -172,7 +176,7 @@ function BlockObjectInsertButton({
 }: {
   name: string;
   label: string;
-  defaultValue?: Record<string, unknown>;
+  defaultValue?: { text: string };
 }) {
   const editor = useEditor();
   return (

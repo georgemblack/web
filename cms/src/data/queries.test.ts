@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { listFiles } from "./queries";
 import type { ListFilesFilters } from "./types";
 
-it.each<{ year?: number; type: ListFilesFilters["type"]; expected: string[] }>([
+it.each<{ year?: number; type: ListFilesFilters["type"]; expected: Array<string> }>([
   { year: 2026, type: "DOCUMENT", expected: ["document.pdf"] },
   { year: 2026, type: ["IMAGE", "VIDEO"], expected: ["image.jpg", "video.mp4"] },
   { year: 2026, type: "IMAGE", expected: ["image.jpg"] },
@@ -27,9 +27,11 @@ it.each<{ year?: number; type: ListFilesFilters["type"]; expected: string[] }>([
         ('older-image.jpg', 'IMAGE', 2025, 0),
         ('older-document.pdf', 'DOCUMENT', 2025, 0);
     `);
+    // A minimal stand-in for D1 that covers only what listFiles uses.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion, quality/no-chained-type-assertions
     const db = {
       prepare: (sql: string) => ({
-        bind: (...bindings: (string | number)[]) => ({
+        bind: (...bindings: Array<string | number>) => ({
           all: async () => ({ results: sqlite.prepare(sql).all(...bindings) }),
         }),
       }),

@@ -12,7 +12,7 @@ vi.mock("@tanstack/react-start", () => ({
     validator() {
       return this;
     },
-    handler(handler: (input: unknown) => unknown) {
+    handler<T>(handler: T): T {
       return handler;
     },
   }),

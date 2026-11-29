@@ -35,7 +35,7 @@ export default {
     }
 
     const now = new Date();
-    const key = `backups/${now.toISOString().replace(/[:.]/g, "-")}.json`;
+    const key = `backups/${now.toISOString().replaceAll(/[:.]/g, "-")}.json`;
 
     const backup = {
       version: 3,
@@ -55,7 +55,7 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-async function queryPosts(db: D1Database): Promise<Post[]> {
+async function queryPosts(db: D1Database): Promise<Array<Post>> {
   const result = await db
     .prepare(
       "SELECT id, title, published, slug, status, hidden, gallery, external_link, content, content_pt, content_html, preview_html, deleted FROM posts WHERE deleted = 0 ORDER BY published DESC",
@@ -64,7 +64,7 @@ async function queryPosts(db: D1Database): Promise<Post[]> {
   return result.results;
 }
 
-async function listAllFiles(db: D1Database): Promise<WebDbFile[]> {
+async function listAllFiles(db: D1Database): Promise<Array<WebDbFile>> {
   const result = await db
     .prepare("SELECT key, type, year, optimize FROM files ORDER BY year DESC, key")
     .all<WebDbFile>();
@@ -81,11 +81,10 @@ async function sha256(data: string): Promise<string> {
 async function getLatestBackupHash(bucket: R2Bucket): Promise<string | null> {
   const listed = await bucket.list({ prefix: "backups/" });
 
-  if (listed.objects.length === 0) {
+  const latest = listed.objects.sort((a, b) => a.key.localeCompare(b.key)).at(-1);
+  if (latest === undefined) {
     return null;
   }
-
-  const latest = listed.objects.sort((a, b) => a.key.localeCompare(b.key)).at(-1)!;
 
   const head = await bucket.head(latest.key);
   return head?.customMetadata?.contentHash ?? null;

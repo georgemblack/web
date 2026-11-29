@@ -8,6 +8,8 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       {
+        // HTML requires the "utf-8" spelling here.
+        // oxlint-disable-next-line unicorn/text-encoding-identifier-case
         charSet: "utf-8",
       },
       {

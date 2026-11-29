@@ -11,9 +11,9 @@ type Feed = {
   user_comment: string;
   icon: string;
   favicon: string;
-  authors: Author[];
+  authors: Array<Author>;
   language: string;
-  items: FeedItem[];
+  items: Array<FeedItem>;
 };
 
 type Author = {
@@ -33,12 +33,16 @@ type FeedItem = {
 
 export async function generateFeed(): Promise<Feed> {
   const { entries, error } = await getLiveCollection("posts");
-  if (error) throw error;
-  if (!entries) throw new Error("Failed to load posts");
+  if (error) {
+    throw error;
+  }
+  if (!entries) {
+    throw new Error("Failed to load posts");
+  }
   const posts = entries.map((e) => e.data);
 
   // Generate feed items
-  const feedItems: FeedItem[] = posts.map((item) => {
+  const feedItems: Array<FeedItem> = posts.map((item) => {
     const feedItem: FeedItem = {
       id: absoluteUrl(item),
       url: absoluteUrl(item),
@@ -46,7 +50,9 @@ export async function generateFeed(): Promise<Feed> {
       content_html: item.content_html,
       date_published: item.published,
     };
-    if (image(item)) feedItem.image = image(item);
+    if (image(item)) {
+      feedItem.image = image(item);
+    }
     return feedItem;
   });
 

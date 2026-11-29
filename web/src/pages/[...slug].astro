@@ -14,12 +14,15 @@ if (error?.name === "LiveEntryNotFoundError") {
     headers: { "Cache-Control": "no-store" },
   });
 }
-if (error) return new Response("Failed to load post", { status: 502 });
-if (!entry)
+if (error) {
+  return new Response("Failed to load post", { status: 502 });
+}
+if (!entry) {
   return new Response("Not found", {
     status: 404,
     headers: { "Cache-Control": "no-store" },
   });
+}
 
 const post = entry.data;
 

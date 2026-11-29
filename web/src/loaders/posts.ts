@@ -58,11 +58,15 @@ export function postsLoader(): LiveLoader<PostData, PostEntryFilter> {
           const bareSlug = filter.slug.split("/").pop() ?? filter.slug;
           match = await getPublishedPostBySlug(env.WEB_DB, bareSlug);
           // Reject a mismatched year so each post has one canonical URL.
-          if (match && postSlug(match.data) !== filter.slug) return undefined;
+          if (match && postSlug(match.data) !== filter.slug) {
+            return undefined;
+          }
         } else {
           match = await getPublishedPostById(env.WEB_DB, filter.id);
         }
-        if (!match) return undefined;
+        if (!match) {
+          return undefined;
+        }
         return {
           id: match.id,
           data: match.data,

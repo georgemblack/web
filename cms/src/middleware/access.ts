@@ -22,6 +22,8 @@ export const accessMiddleware = createMiddleware().server(async ({ next, request
     parseCookie(request.headers.get("Cookie"), "CF_Authorization");
 
   if (!jwt) {
+    // TanStack Start sends a thrown Response straight back to the client.
+    // oxlint-disable-next-line typescript/only-throw-error
     throw new Response("Unauthorized", { status: 401 });
   }
 
@@ -31,6 +33,8 @@ export const accessMiddleware = createMiddleware().server(async ({ next, request
       issuer: env.CF_ACCESS_TEAM_DOMAIN,
     });
   } catch {
+    // TanStack Start sends a thrown Response straight back to the client.
+    // oxlint-disable-next-line typescript/only-throw-error
     throw new Response("Unauthorized", { status: 401 });
   }
 
@@ -38,7 +42,9 @@ export const accessMiddleware = createMiddleware().server(async ({ next, request
 });
 
 function parseCookie(cookieHeader: string | null, name: string): string | null {
-  if (!cookieHeader) return null;
+  if (!cookieHeader) {
+    return null;
+  }
   const match = cookieHeader
     .split(";")
     .map((c) => c.trim())

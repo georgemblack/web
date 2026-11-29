@@ -12,7 +12,7 @@ export interface PostData {
   external_link: string | null;
   content_html: string;
   preview_html: string | null;
-  images: PostImage[];
+  images: Array<PostImage>;
 }
 
 export interface PostRecord {
@@ -36,18 +36,30 @@ interface PostRow {
 const POST_COLUMNS =
   "id, title, published, slug, hidden, gallery, external_link, content_pt, content_html, preview_html";
 
+interface ImageBlock {
+  _type: "image";
+  key: string;
+  alt?: unknown;
+}
+
+function isImageBlock(block: unknown): block is ImageBlock {
+  return (
+    typeof block === "object" &&
+    block !== null &&
+    "_type" in block &&
+    block._type === "image" &&
+    "key" in block &&
+    typeof block.key === "string" &&
+    block.key !== ""
+  );
+}
+
 function toPostRecord(row: PostRow): PostRecord {
-  const blocks = JSON.parse(row.content_pt ?? "[]") as Array<{
-    _type?: string;
-    key?: string;
-    alt?: string;
-  }>;
-  const images = blocks
-    .filter((block) => block._type === "image" && block.key)
-    .map((block) => ({
-      src: `/files/${block.key}`,
-      alt: block.alt ?? "",
-    }));
+  const blocks: unknown = JSON.parse(row.content_pt ?? "[]");
+  const images = (Array.isArray(blocks) ? blocks : []).filter(isImageBlock).map((block) => ({
+    src: `/files/${block.key}`,
+    alt: typeof block.alt === "string" ? block.alt : "",
+  }));
 
   return {
     id: row.id,
@@ -65,7 +77,7 @@ function toPostRecord(row: PostRow): PostRecord {
   };
 }
 
-export async function listPublishedPosts(db: D1Database): Promise<PostRecord[]> {
+export async function listPublishedPosts(db: D1Database): Promise<Array<PostRecord>> {
   const result = await db
     .prepare(
       `SELECT ${POST_COLUMNS} FROM posts WHERE status = 'published' AND deleted = 0 ORDER BY published DESC`,
@@ -79,7 +91,7 @@ export async function listVisiblePublishedPosts(
   db: D1Database,
   limit: number,
   offset: number,
-): Promise<PostRecord[]> {
+): Promise<Array<PostRecord>> {
   const result = await db
     .prepare(
       `SELECT ${POST_COLUMNS} FROM posts WHERE status = 'published' AND deleted = 0 AND hidden = 0 ORDER BY published DESC LIMIT ? OFFSET ?`,

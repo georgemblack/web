@@ -7,10 +7,14 @@ const ISSUER = "https://idp.george.black";
 
 export const GET: APIRoute = ({ url }) => {
   const resource = url.searchParams.get("resource");
-  if (!resource) return new Response("Missing resource", { status: 400 });
+  if (!resource) {
+    return new Response("Missing resource", { status: 400 });
+  }
 
   const match = /^acct:[^@\s]+@(.+)$/i.exec(resource);
-  if (match?.[1].toLowerCase() !== DOMAIN) return new Response("Not found", { status: 404 });
+  if (match?.[1].toLowerCase() !== DOMAIN) {
+    return new Response("Not found", { status: 404 });
+  }
 
   return new Response(
     JSON.stringify({

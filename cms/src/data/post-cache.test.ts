@@ -1,10 +1,17 @@
+import type { Mock } from "vitest";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { purgePostCache } from "./post-cache";
 
+// Previews run without the web service binding, so tests switch it on and off.
+interface TestEnv {
+  WEB?: { purgePost: Mock };
+}
+
 const { env, purgePost } = vi.hoisted(() => {
   const purgePost = vi.fn();
-  return { env: { WEB: { purgePost } as { purgePost: typeof purgePost } | undefined }, purgePost };
+  const env: TestEnv = { WEB: { purgePost } };
+  return { env, purgePost };
 });
 vi.mock("cloudflare:workers", () => ({ env }));
 

@@ -12,7 +12,7 @@ export interface Post {
   external_link: string | null;
   content_html: string;
   preview_html: string | null;
-  images: PostImage[];
+  images: Array<PostImage>;
 }
 
 export function slug(item: Post): string {
@@ -21,17 +21,23 @@ export function slug(item: Post): string {
 }
 
 export function subtitle(item: Post): string {
-  if (item.external_link) return `${hostname(item.external_link)} • ${timestamp(item.published)}`;
+  if (item.external_link) {
+    return `${hostname(item.external_link)} • ${timestamp(item.published)}`;
+  }
   return timestamp(item.published);
 }
 
 export function url(item: Post): string {
-  if (item.external_link) return item.external_link;
+  if (item.external_link) {
+    return item.external_link;
+  }
   return `/${slug(item)}`;
 }
 
 export function absoluteUrl(item: Post): string {
-  if (item.external_link) return item.external_link;
+  if (item.external_link) {
+    return item.external_link;
+  }
   return `https://george.black/${slug(item)}`;
 }
 
@@ -43,13 +49,17 @@ export function image(item: Post): string {
   return item.images[0]?.src || "";
 }
 
-export function images(item: Post): PostImage[] {
+export function images(item: Post): Array<PostImage> {
   return item.images.slice(0, 6);
 }
 
 export function readMore(item: Post): boolean {
-  if (item.external_link) return false;
-  if (!item.preview_html) return false;
+  if (item.external_link) {
+    return false;
+  }
+  if (!item.preview_html) {
+    return false;
+  }
   return true;
 }
 

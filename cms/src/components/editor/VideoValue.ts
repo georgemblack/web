@@ -9,14 +9,16 @@ export interface VideoValue {
   loop?: boolean;
 }
 
+// Missing or malformed fields fall back to empty values.
 export function readVideoValue(value: PortableTextBlock): VideoValue {
-  const v = value as Record<string, unknown>;
   return {
-    key: (v.key as string | undefined) ?? "",
-    caption: v.caption as string | undefined,
-    controls: v.controls as boolean | undefined,
-    autoplay: v.autoplay as boolean | undefined,
-    muted: v.muted as boolean | undefined,
-    loop: v.loop as boolean | undefined,
+    key: "key" in value && typeof value.key === "string" ? value.key : "",
+    caption: "caption" in value && typeof value.caption === "string" ? value.caption : undefined,
+    controls:
+      "controls" in value && typeof value.controls === "boolean" ? value.controls : undefined,
+    autoplay:
+      "autoplay" in value && typeof value.autoplay === "boolean" ? value.autoplay : undefined,
+    muted: "muted" in value && typeof value.muted === "boolean" ? value.muted : undefined,
+    loop: "loop" in value && typeof value.loop === "boolean" ? value.loop : undefined,
   };
 }
