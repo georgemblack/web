@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cms-backup",
+  "account_id": "bc4564dd499c0a9b8a7bb79c9bd5ea6d",
   "main": "src/index.ts",
   "compatibility_date": "2026-02-19",
   "workers_dev": false,

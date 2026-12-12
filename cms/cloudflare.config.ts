@@ -8,6 +8,7 @@ export default defineConfig((ctx) => {
     : "9b0b56cc-daed-4e61-b4d2-a8ba33da1286";
 
   return {
+    accountId: "bc4564dd499c0a9b8a7bb79c9bd5ea6d",
     worker: {
       name: "cms",
       compatibilityDate: "2025-09-02",
