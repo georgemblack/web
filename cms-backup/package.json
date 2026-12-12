@@ -2,18 +2,21 @@
   "name": "cms-backup",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "deploy": "wrangler deploy",
-    "dryrun": "wrangler deploy --dry-run",
-    "typegen": "wrangler types",
+    "build": "vp build",
+    "deploy": "vp build && cf deploy --prebuilt",
+    "dryrun": "vp build && cf deploy --prebuilt --dry-run",
+    "typegen": "cf workers types",
     "check": "vp check"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.2.0",
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@types/node": "^25.6.0",
+    "cf": "1.0.0",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "wrangler": "^4.143.0"
+    "vite-plus": "catalog:"
   },
   "volta": {
     "node": "26.15.0"
