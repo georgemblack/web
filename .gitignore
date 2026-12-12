@@ -6,6 +6,8 @@ dist
 .astro
 .tanstack
 .wrangler
+**/.cloudflare/output
+**/.cloudflare/state
 
 # Environment
 .env

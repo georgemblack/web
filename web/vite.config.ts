@@ -5,7 +5,7 @@ export default defineConfig({
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
-    ignorePatterns: [...cloudflare.ignorePatterns, "*.gen.ts", "worker-configuration.d.ts"],
+    ignorePatterns: [...cloudflare.ignorePatterns, "*.gen.ts", ".cloudflare/**"],
     options: { typeAware: true, typeCheck: true },
     rules: {
       // Workers send console output to Workers Logs, so logging is intentional.
@@ -23,6 +23,6 @@ export default defineConfig({
     importOrder: ["^(@/|[./])"],
     importOrderSeparation: true,
     sortPackageJson: false,
-    ignorePatterns: ["*.gen.ts", "pnpm-lock.yaml", "worker-configuration.d.ts"],
+    ignorePatterns: ["*.gen.ts", "pnpm-lock.yaml", ".cloudflare/**"],
   },
 });

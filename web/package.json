@@ -4,33 +4,33 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "dryrun": "astro build && wrangler deploy --dry-run",
-    "deploy": "wrangler deploy",
-    "preview": "wrangler preview",
-    "typegen": "wrangler types",
+    "dryrun": "astro build && cf deploy --prebuilt --dry-run",
+    "deploy": "astro build && cf deploy --prebuilt",
+    "preview": "CLOUDFLARE_PREVIEW_BUILD=true astro build && cf previews deploy --prebuilt",
+    "typegen": "cf workers types",
     "check": "vp check"
   },
   "dependencies": {
-    "@astrojs/check": "0.9.9",
-    "@astrojs/cloudflare": "^14.2.0",
-    "@astrojs/rss": "4.0.18",
-    "@astrojs/sitemap": "3.7.3",
-    "astro": "7.2.0",
+    "@astrojs/check": "0.9.12",
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.1",
     "typescript": "^6.0.3"
   },
   "volta": {
-    "node": "24.14.0"
+    "node": "26.15.0"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.2.0",
+    "cf": "1.0.0",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "wrangler": "^4.143.0"
+    "vite-plus": "catalog:"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "11.21.0",
+      "version": "12.29.0",
       "onFail": "download"
     }
   }

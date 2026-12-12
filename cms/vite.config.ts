@@ -52,8 +52,8 @@ const config = defineConfig({
       devtools(),
       cloudflare({
         viteEnvironment: { name: "ssr" },
-        // Read cloudflare.config.ts and write build output for the cf CLI.
-        experimental: { newConfig: { cfBuildOutput: true, types: { generate: false } } },
+        // The `cf workers types` command makes the types, so the plugin does not.
+        types: { generate: false },
       }),
       tailwindcss(),
       tanstackStart(),

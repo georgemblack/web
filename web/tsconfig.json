@@ -1,5 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*", ".cloudflare/types"],
+  "exclude": ["dist", ".cloudflare/output"],
   "compilerOptions": {
     "lib": ["es2022", "dom"]
   }
