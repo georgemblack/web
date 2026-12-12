@@ -5,7 +5,7 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "dryrun": "astro build && cf deploy --prebuilt --dry-run",
-    "deploy": "astro build && cf deploy --prebuilt",
+    "deploy": "cf deploy --prebuilt",
     "preview": "CLOUDFLARE_PREVIEW_BUILD=true astro build && cf previews deploy --prebuilt",
     "typegen": "cf workers types",
     "check": "vp check"
